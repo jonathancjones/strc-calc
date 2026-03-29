@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="STRC Yield">
+<title>STRC Yield Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f2f5;
+    --card: #ffffff;
+    --border: #e4e6ea;
+    --text: #0f1115;
+    --text-2: #5a6070;
+    --text-3: #9aa0ad;
+    --orange: #e8722a;
+    --orange-light: #fff0e8;
+    --orange-mid: rgba(232,114,42,0.15);
+    --green: #1ca855;
+    --green-light: #eaf7ef;
+    --red: #e03a3a;
+    --red-light: #fef0f0;
+    --blue: #2563eb;
+    --pill-bg: #e8eaed;
+    --pill-active: #ffffff;
+    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.05);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 80px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .app-header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+  }
+
+  .logo-strc {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--orange);
+    letter-spacing: -0.5px;
+  }
+
+  .logo-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-2);
+    letter-spacing: 0.5px;
+    margin-left: 6px;
+  }
+
+  .header-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--orange-light);
+    border: 1px solid rgba(232,114,42,0.2);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--orange);
+  }
+
+  .pulse-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--orange);
+    animation: pulse 2s infinite;
+  }
+
+  /* TAB BAR */
+  .tab-bar {
+    display: flex;
+    background: var(--pill-bg);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 7px 4px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.18s;
+    letter-spacing: 0.2px;
+  }
+
+  .tab.active {
+    background: var(--pill-active);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 16px 16px 0; }
+  .page.active { display: block; }
+
+  /* SECTION HEADER */
+  .section-header {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin: 20px 0 10px;
+  }
+
+  .section-header:first-child { margin-top: 4px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .card-inner { padding: 18px; }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .card-sub {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-bottom: 16px;
+  }
+
+  /* BIG NUMBER */
+  .big-number {
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -1.5px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .big-number.orange { color: var(--orange); }
+  .big-number.green { color: var(--green); }
+
+  .big-sub {
+    font-size: 13px;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .change-pos { color: var(--green); font-size: 14px; font-weight: 600; }
+  .change-neg { color: var(--red); font-size: 14px; font-weight: 600; }
+
+  /* METRICS GRID */
+  .metrics-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+
+  .metric-cell {
+    background: var(--card);
+    padding: 16px 14px;
+  }
+
+  .metric-cell:first-child { border-radius: var(--radius) 0 0 0; }
+  .metric-cell:nth-child(2) { border-radius: 0 var(--radius) 0 0; }
+  .metric-cell:nth-last-child(2) { border-radius: 0 0 0 var(--radius); }
+  .metric-cell:last-child { border-radius: 0 0 var(--radius) 0; }
+
+  .mc-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .mc-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+
+  .mc-value.orange { color: var(--orange); }
+  .mc-value.green { color: var(--green); }
+
+  .mc-sub {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 3px;
+  }
+
+  /* INPUTS */
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .field-hint {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-3);
+  }
+
+  .input-wrap { position: relative; }
+
+  .prefix, .suffix {
+    position: absolute;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-2);
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .prefix { left: 14px; }
+  .suffix { right: 14px; }
+
+  input[type="number"], input[type="text"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    -moz-appearance: textfield;
+    -webkit-appearance: none;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input.has-prefix { padding-left: 30px; }
+  input.has-suffix { padding-right: 34px; }
+
+  input:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(232,114,42,0.12);
+    background: #fff;
+  }
+
+  input[readonly] {
+    color: var(--orange);
+    background: var(--orange-light);
+    border-color: transparent;
+    font-size: 14px;
+    cursor: default;
+  }
+
+  /* SLIDER */
+  .slider-wrap { padding: 4px 0; }
+
+  input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--border);
+    outline: none;
+    cursor: pointer;
+    margin: 6px 0;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 2px 6px rgba(232,114,42,0.35);
+    border: 3px solid #fff;
+  }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+
+  .slider-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--orange);
+    text-align: right;
+    margin-bottom: 4px;
+  }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; }
+
+  .data-table th {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-3);
+    padding: 10px 16px 8px;
+    text-align: right;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .data-table th:first-child { text-align: left; }
+
+  .data-table td {
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .data-table td:first-child { text-align: left; color: var(--text-2); font-weight: 500; }
+  .data-table tr:last-child td { border-bottom: none; }
+
+  .data-table tr.total-row td {
+    background: var(--orange-light);
+    color: var(--orange);
+    font-weight: 700;
+    border-top: 1px solid rgba(232,114,42,0.2);
+  }
+
+  .data-table tr.total-row td:first-child { color: var(--orange); }
+
+  .td-green { color: var(--green) !important; }
+  .td-orange { color: var(--orange) !important; }
+
+  /* COMPARATOR */
+  .comp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .comp-row:last-child { border-bottom: none; }
+
+  .comp-row.active-row { background: var(--orange-light); }
+
+  .comp-left { display: flex; align-items: center; gap: 12px; }
+
+  .comp-ticker {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    width: 44px;
+  }
+
+  .comp-ticker.active-ticker { color: var(--orange); }
+
+  .comp-info { font-size: 12px; color: var(--text-3); }
+
+  .comp-bar-wrap { flex: 1; margin: 0 14px; }
+
+  .comp-bar-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .comp-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--border);
+    transition: width 0.4s ease;
+  }
+
+  .comp-bar-fill.active-bar { background: var(--orange); }
+
+  .comp-pct {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    min-width: 48px;
+    text-align: right;
+  }
+
+  .comp-pct.active-pct { color: var(--orange); }
+
+  /* VERDICT CARD */
+  .verdict-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .verdict-icon {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .verdict-icon.good { background: var(--green-light); }
+  .verdict-icon.ok { background: var(--orange-light); }
+  .verdict-icon.warn { background: var(--red-light); }
+
+  .verdict-body {}
+  .verdict-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .verdict-desc { font-size: 13px; color: var(--text-2); line-height: 1.5; }
+
+  /* RISK NOTE */
+  .risk-card {
+    background: #fff8f0;
+    border: 1px solid rgba(232,114,42,0.25);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.6;
+  }
+
+  .risk-card strong { color: var(--orange); }
+
+  /* STAT ROW */
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat-row:last-child { border-bottom: none; }
+
+  .stat-label { font-size: 13px; color: var(--text-2); font-weight: 500; }
+  .stat-value { font-size: 14px; font-weight: 700; color: var(--text); }
+  .stat-value.orange { color: var(--orange); }
+  .stat-value.green { color: var(--green); }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .animate { animation: fadeUp 0.3s ease both; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="header-top">
+    <div class="logo">
+      <span class="logo-strc">STRC</span>
+      <span class="logo-tag">Yield Calc</span>
+    </div>
+    <div class="header-badge">
+      <div class="pulse-dot"></div>
+      Variable Rate
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" onclick="showTab('results')">Results</button>
+    <button class="tab" onclick="showTab('inputs')">Inputs</button>
+    <button class="tab" onclick="showTab('scenarios')">Scenarios</button>
+    <button class="tab" onclick="showTab('compare')">Compare</button>
+  </div>
+</div>
+
+<!-- ==================== RESULTS TAB ==================== -->
+<div class="page active" id="tab-results">
+
+  <!-- HERO CARD -->
+  <div style="margin-top:16px;" class="card animate">
+    <div class="card-inner">
+      <div class="card-title">Annual Income</div>
+      <div class="card-sub" id="rSharesLine">Based on — shares at $99.95</div>
+      <div class="big-number orange" id="rAnnualIncome">—</div>
+      <div style="margin-top:6px; display:flex; align-items:center; gap:10px;">
+        <span class="big-sub" id="rAnnualGbp">— GBP equiv.</span>
+        <span class="change-pos" id="rYieldBadge">—% yield</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- METRICS GRID -->
+  <div class="metrics-2 animate" style="animation-delay:0.05s">
+    <div class="metric-cell">
+      <div class="mc-label">Monthly</div>
+      <div class="mc-value orange" id="rMonthly">—</div>
+      <div class="mc-sub" id="rMonthlyGbp">—</div>
+    </div>
+    <div class="metric-cell">
+      <div class="mc-label">Yield on Cost</div>
+      <div class="mc-value green" id="rYieldOnCost">—</div>
+      <div class="mc-sub">on purchase price</div>
+    </div>
+    <div class="metric-cell">
+      <div class="mc-label">Per Share / yr</div>
+      <div class="mc-value" id="rDivPerShare">—</div>
+      <div class="mc-sub" id="rDivPerShareGbp">—</div>
+    </div>
+    <div class="metric-cell">
+      <div class="mc-label">Break-even</div>
+      <div class="mc-value" id="rBreakEven">—</div>
+      <div class="mc-sub">income vs cost</div>
+    </div>
+  </div>
+
+  <!-- VERDICT -->
+  <div class="verdict-card animate" id="verdictCard" style="animation-delay:0.1s">
+    <div class="verdict-icon good" id="verdictIcon">✦</div>
+    <div class="verdict-body">
+      <div class="verdict-title" id="verdictTitle">Loading…</div>
+      <div class="verdict-desc" id="verdictDesc">—</div>
+    </div>
+  </div>
+
+  <!-- KEY STATS -->
+  <div class="card animate" style="animation-delay:0.12s">
+    <div class="card-inner">
+      <div class="card-title">Position Summary</div>
+    </div>
+    <div style="padding: 0 18px 16px;">
+      <div class="stat-row">
+        <span class="stat-label">Cash Invested</span>
+        <span class="stat-value" id="sTotalCash">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Shares Acquired</span>
+        <span class="stat-value orange" id="sShares">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Actual Cost (whole shares)</span>
+        <span class="stat-value" id="sActualCost">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Uninvested Cash</span>
+        <span class="stat-value" id="sLeftover">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Premium vs STRK (8%)</span>
+        <span class="stat-value orange" id="sPremium">—</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== INPUTS TAB ==================== -->
+<div class="page" id="tab-inputs">
+
+  <div class="section-header">Position</div>
+
+  <div class="card">
+    <div class="card-inner">
+
+      <div class="field">
+        <div class="field-label">Cash to Invest</div>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="cashInvested" class="has-prefix" value="10000" step="100" min="100" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">Purchase Price per Share</div>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="purchasePrice" class="has-prefix" value="99.95" step="0.01" min="1" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">Shares <span class="field-hint">auto-calculated</span></div>
+        <input type="text" id="numSharesDisplay" readonly>
+      </div>
+
+      <div class="field">
+        <div class="field-label">FX Rate <span class="field-hint">USD → GBP</span></div>
+        <div class="input-wrap">
+          <input type="number" id="fxRate" class="has-suffix" value="0.792" step="0.001" min="0.1" inputmode="decimal">
+          <span class="suffix">£/$</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section-header">Dividend Rate</div>
+
+  <div class="card">
+    <div class="card-inner">
+
+      <div class="field">
+        <div class="field-label">Current Annual Rate <span class="field-hint">resets monthly</span></div>
+        <div class="slider-value" id="divRateVal">11.50%</div>
+        <div class="slider-wrap">
+          <input type="range" id="divRate" min="5" max="20" value="11.5" step="0.25">
+          <div class="slider-labels"><span>5%</span><span>20%</span></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">Par / Stated Value</div>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="parValue" class="has-prefix" value="100" step="1" inputmode="decimal">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section-header">Tax & Holding</div>
+
+  <div class="card">
+    <div class="card-inner">
+
+      <div class="field">
+        <div class="field-label">Dividend Tax Rate</div>
+        <div class="slider-value" id="taxRateVal">0%</div>
+        <div class="slider-wrap">
+          <input type="range" id="taxRate" min="0" max="45" value="0" step="1">
+          <div class="slider-labels"><span>0%</span><span>45%</span></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">Holding Period</div>
+        <div class="slider-value" id="holdYearsVal">5 years</div>
+        <div class="slider-wrap">
+          <input type="range" id="holdYears" min="1" max="20" value="5" step="1">
+          <div class="slider-labels"><span>1 yr</span><span>20 yrs</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== SCENARIOS TAB ==================== -->
+<div class="page" id="tab-scenarios">
+
+  <div class="section-header">Rate Scenarios</div>
+
+  <div class="card">
+    <div class="card-inner">
+
+      <div class="field">
+        <div class="field-label">Bear Case Rate</div>
+        <div class="slider-value" id="bearRateVal">7.00%</div>
+        <div class="slider-wrap">
+          <input type="range" id="bearRate" min="3" max="15" value="7" step="0.25">
+          <div class="slider-labels"><span>3%</span><span>15%</span></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">Base Case Rate</div>
+        <div class="slider-value" id="divRateVal2">11.50%</div>
+        <div class="slider-wrap">
+          <input type="range" id="divRate2" min="5" max="20" value="11.5" step="0.25">
+          <div class="slider-labels"><span>5%</span><span>20%</span></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">Bull Case Rate</div>
+        <div class="slider-value" id="bullRateVal">15.00%</div>
+        <div class="slider-wrap">
+          <input type="range" id="bullRate" min="8" max="25" value="15" step="0.25">
+          <div class="slider-labels"><span>8%</span><span>25%</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section-header">Income Projection</div>
+
+  <div class="card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th>Bear</th>
+          <th>Base</th>
+          <th>Bull</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Monthly</td>
+          <td id="tBearMo">—</td>
+          <td class="td-orange" id="tBaseMo">—</td>
+          <td id="tBullMo">—</td>
+        </tr>
+        <tr>
+          <td>Annual (gross)</td>
+          <td id="tBearAn">—</td>
+          <td class="td-orange" id="tBaseAn">—</td>
+          <td id="tBullAn">—</td>
+        </tr>
+        <tr>
+          <td>Annual (net)</td>
+          <td id="tBearNet">—</td>
+          <td class="td-orange" id="tBaseNet">—</td>
+          <td id="tBullNet">—</td>
+        </tr>
+        <tr>
+          <td>GBP / yr</td>
+          <td id="tBearGbp">—</td>
+          <td class="td-orange" id="tBaseGbp">—</td>
+          <td id="tBullGbp">—</td>
+        </tr>
+        <tr class="total-row">
+          <td>Total (<span id="holdLabel">5</span> yrs)</td>
+          <td id="tBearTotal">—</td>
+          <td id="tBaseTotal">—</td>
+          <td id="tBullTotal">—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ==================== COMPARE TAB ==================== -->
+<div class="page" id="tab-compare">
+
+  <div class="section-header">Strategy Preferred Stack</div>
+
+  <div class="card">
+    <div class="comp-row active-row">
+      <div class="comp-left">
+        <div class="comp-ticker active-ticker">STRC</div>
+        <div class="comp-info">Variable · Monthly</div>
+      </div>
+      <div class="comp-bar-wrap">
+        <div class="comp-bar-track">
+          <div class="comp-bar-fill active-bar" id="barStrc" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="comp-pct active-pct" id="cStrc">—</div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-left">
+        <div class="comp-ticker">STRF</div>
+        <div class="comp-info">Fixed · Quarterly</div>
+      </div>
+      <div class="comp-bar-wrap">
+        <div class="comp-bar-track">
+          <div class="comp-bar-fill" style="width:66.7%"></div>
+        </div>
+      </div>
+      <div class="comp-pct">10.00%</div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-left">
+        <div class="comp-ticker">STRD</div>
+        <div class="comp-info">Fixed · Quarterly</div>
+      </div>
+      <div class="comp-bar-wrap">
+        <div class="comp-bar-track">
+          <div class="comp-bar-fill" style="width:66.7%"></div>
+        </div>
+      </div>
+      <div class="comp-pct">10.00%</div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-left">
+        <div class="comp-ticker">STRE</div>
+        <div class="comp-info">Fixed · EUR</div>
+      </div>
+      <div class="comp-bar-wrap">
+        <div class="comp-bar-track">
+          <div class="comp-bar-fill" style="width:66.7%"></div>
+        </div>
+      </div>
+      <div class="comp-pct">10.00%</div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-left">
+        <div class="comp-ticker">STRK</div>
+        <div class="comp-info">Fixed · Quarterly</div>
+      </div>
+      <div class="comp-bar-wrap">
+        <div class="comp-bar-track">
+          <div class="comp-bar-fill" style="width:53.3%"></div>
+        </div>
+      </div>
+      <div class="comp-pct">8.00%</div>
+    </div>
+  </div>
+
+  <div class="section-header">STRC vs STRK — Income Difference</div>
+
+  <div class="card">
+    <div class="card-inner">
+      <div class="card-title">Extra annual income</div>
+      <div class="card-sub">Owning STRC vs STRK at your position size</div>
+      <div class="big-number orange" id="cPremiumIncome">—</div>
+      <div class="big-sub" id="cPremiumGbp">— per year more in GBP</div>
+    </div>
+  </div>
+
+  <div class="risk-card">
+    <strong>⚠ Key Risks:</strong> STRC's variable rate resets monthly and is not guaranteed. Fixed-rate peers (STRF, STRK, STRD) offer certainty at the cost of a lower headline rate. Strategy's capacity to pay all preferred dividends is tied to its financial condition and correlated with the <strong>Bitcoin price</strong>. STRC is perpetual; redemption is at Strategy's option at $100 par. Not FDIC insured. <strong>Not financial advice.</strong>
+  </div>
+
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  const fU = (n, dp=2) => '$' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:dp, maximumFractionDigits:dp});
+  const fG = (n, dp=0) => '£' + Math.abs(n).toLocaleString('en-GB', {minimumFractionDigits:dp, maximumFractionDigits:dp});
+  const fP = (n, dp=2) => n.toFixed(dp) + '%';
+
+  // Tab switching
+  function showTab(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    $('tab-' + id).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+
+  // Sync the two divRate sliders
+  $('divRate').addEventListener('input', () => {
+    $('divRate2').value = $('divRate').value;
+    $('divRateVal').textContent = fP(+$('divRate').value);
+    $('divRateVal2').textContent = fP(+$('divRate').value);
+    calc();
+  });
+
+  $('divRate2').addEventListener('input', () => {
+    $('divRate').value = $('divRate2').value;
+    $('divRateVal').textContent = fP(+$('divRate2').value);
+    $('divRateVal2').textContent = fP(+$('divRate2').value);
+    calc();
+  });
+
+  [['bearRate','bearRateVal'], ['bullRate','bullRateVal'], ['taxRate','taxRateVal']].forEach(([id, valId]) => {
+    $(id).addEventListener('input', () => {
+      const v = +$(id).value;
+      $(valId).textContent = id === 'taxRate' ? fP(v, 0) : fP(v);
+      calc();
+    });
+  });
+
+  $('holdYears').addEventListener('input', () => {
+    $('holdYearsVal').textContent = $('holdYears').value + ' years';
+    calc();
+  });
+
+  ['cashInvested','purchasePrice','fxRate','parValue'].forEach(id => $(id).addEventListener('input', calc));
+
+  function calc() {
+    const cash     = parseFloat($('cashInvested').value) || 0;
+    const price    = parseFloat($('purchasePrice').value) || 100;
+    const shares   = price > 0 ? Math.floor(cash / price) : 0;
+    const actual   = shares * price;
+    const leftover = cash - actual;
+    const fx       = parseFloat($('fxRate').value) || 0.792;
+    const par      = parseFloat($('parValue').value) || 100;
+    const baseRate = parseFloat($('divRate').value) / 100;
+    const bearRate = parseFloat($('bearRate').value) / 100;
+    const bullRate = parseFloat($('bullRate').value) / 100;
+    const taxRate  = parseFloat($('taxRate').value) / 100;
+    const hold     = parseInt($('holdYears').value) || 1;
+
+    // Dividend per share
+    const baseDps = par * baseRate;
+    const bearDps = par * bearRate;
+    const bullDps = par * bullRate;
+
+    const yoc = price > 0 ? (baseDps / price) * 100 : 0;
+
+    // Annual gross
+    const baseAn = baseDps * shares;
+    const bearAn = bearDps * shares;
+    const bullAn = bullDps * shares;
+
+    // Monthly
+    const baseMo = baseAn / 12;
+    const bearMo = bearAn / 12;
+    const bullMo = bullAn / 12;
+
+    // Post-tax
+    const baseNet = baseAn * (1 - taxRate);
+    const bearNet = bearAn * (1 - taxRate);
+    const bullNet = bullAn * (1 - taxRate);
+
+    // Totals
+    const baseTotal = baseNet * hold;
+    const bearTotal = bearNet * hold;
+    const bullTotal = bullNet * hold;
+
+    const beYrs = baseNet > 0 ? (actual / (baseNet / 12)) / 12 : 0;
+
+    // ---- RESULTS TAB ----
+    $('numSharesDisplay').value = shares.toLocaleString('en-US') + ' shares  (' + (leftover > 0.005 ? '$' + leftover.toFixed(2) + ' uninvested' : 'fully invested') + ')';
+    $('rSharesLine').textContent = `Based on ${shares.toLocaleString()} shares at $${price.toFixed(2)}`;
+    $('rAnnualIncome').textContent = fU(baseAn, 0);
+    $('rAnnualGbp').textContent = fG(baseAn * fx) + ' GBP equiv.';
+    $('rYieldBadge').textContent = fP(yoc) + ' yield';
+    $('rYieldBadge').className = yoc >= 10 ? 'change-pos' : yoc >= 7 ? 'change-pos' : 'change-neg';
+
+    $('rMonthly').textContent = fU(baseMo);
+    $('rMonthlyGbp').textContent = fG(baseMo * fx) + ' / mo';
+    $('rYieldOnCost').textContent = fP(yoc);
+    $('rDivPerShare').textContent = fU(baseDps);
+    $('rDivPerShareGbp').textContent = fG(baseDps * fx, 2) + ' / share';
+    $('rBreakEven').textContent = beYrs > 0 ? beYrs.toFixed(1) + ' yrs' : '—';
+
+    $('sTotalCash').textContent = fU(cash, 0);
+    $('sShares').textContent = shares.toLocaleString('en-US');
+    $('sActualCost').textContent = fU(actual, 0);
+    $('sLeftover').textContent = leftover > 0.005 ? fU(leftover, 2) : '$0.00';
+    const prem = (baseRate - 0.08) * 100;
+    $('sPremium').textContent = (prem >= 0 ? '+' : '') + prem.toFixed(2) + '%';
+
+    // Verdict
+    const vi = $('verdictIcon'), vt = $('verdictTitle'), vd = $('verdictDesc');
+    if (yoc >= 10) {
+      vi.textContent = '✦'; vi.className = 'verdict-icon good';
+      vt.textContent = fP(yoc) + ' yield on cost — Strong';
+      vd.textContent = 'Highest-yielding Strategy preferred. Monthly cash income with variable rate. Monitor monthly board declarations and BTC price correlation.';
+    } else if (yoc >= 7) {
+      vi.textContent = '◆'; vi.className = 'verdict-icon ok';
+      vt.textContent = fP(yoc) + ' yield on cost — Solid';
+      vd.textContent = 'Above fixed-rate peers if current rate holds. Variable rate adds uncertainty vs STRF/STRK — weigh predictability vs yield premium.';
+    } else {
+      vi.textContent = '▲'; vi.className = 'verdict-icon warn';
+      vt.textContent = fP(yoc) + ' yield on cost — Marginal';
+      vd.textContent = 'At this rate, STRF or STRK offer comparable income with greater certainty. Consider whether the variable-rate risk is justified.';
+    }
+
+    // ---- SCENARIOS TAB ----
+    $('tBearMo').textContent = fU(bearMo); $('tBaseMo').textContent = fU(baseMo); $('tBullMo').textContent = fU(bullMo);
+    $('tBearAn').textContent = fU(bearAn, 0); $('tBaseAn').textContent = fU(baseAn, 0); $('tBullAn').textContent = fU(bullAn, 0);
+    $('tBearNet').textContent = fU(bearNet, 0); $('tBaseNet').textContent = fU(baseNet, 0); $('tBullNet').textContent = fU(bullNet, 0);
+    $('tBearGbp').textContent = fG(bearNet * fx); $('tBaseGbp').textContent = fG(baseNet * fx); $('tBullGbp').textContent = fG(bullNet * fx);
+    $('tBearTotal').textContent = fU(bearTotal, 0); $('tBaseTotal').textContent = fU(baseTotal, 0); $('tBullTotal').textContent = fU(bullTotal, 0);
+    $('holdLabel').textContent = hold;
+
+    // ---- COMPARE TAB ----
+    const maxRate = Math.max(baseRate * 100, 15);
+    $('cStrc').textContent = fP(baseRate * 100);
+    $('barStrc').style.width = Math.min((baseRate * 100 / maxRate) * 100, 100) + '%';
+
+    const strkAn = par * 0.08 * shares;
+    const premIncome = baseNet - strkAn * (1 - taxRate);
+    $('cPremiumIncome').textContent = (premIncome >= 0 ? '+' : '-') + fU(Math.abs(premIncome), 0);
+    $('cPremiumGbp').textContent = (premIncome >= 0 ? '+' : '-') + fG(Math.abs(premIncome * fx)) + ' per year more in GBP';
+  }
+
+  calc();
+</script>
+</body>
+</html>
